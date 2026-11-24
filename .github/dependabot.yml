@@ -13,6 +13,8 @@ updates:
     assignees:
       - 'Scrounger'
     versioning-strategy: 'increase'
+    cooldown:
+      default: 7
 
     ignore:
       - dependency-name: '@types/node'
