@@ -8,7 +8,7 @@ import { getForecastSources } from '../helpers/forecastSources.js';
 
 type TreeDef = Parameters<myIob['createOrUpdateStates']>[1];
 type TreeData = Parameters<myIob['createOrUpdateStates']>[2];
-type Blacklist = Parameters<myIob['createOrUpdateStates']>[4];
+type Blacklist = NonNullable<NonNullable<Parameters<myIob['createOrUpdateStates']>[4]>['blacklistFilter']>;
 
 function asData(value: object): TreeData {
     return value as unknown as TreeData;
@@ -52,8 +52,8 @@ describe('lib/myIob.ts', () => {
             const fake = createTestAdapter();
             const iob = createIob(fake);
 
-            await iob.createOrUpdateDevice('dev', 'Gerät', 'online', 'error');
-            await iob.createOrUpdateDevice('dev2', 'Gerät', 'weatherflow-tempest-api.0.online');
+            await iob.createOrUpdateDevice('dev', 'Gerät', { onlineId: 'online', errorId: 'error' });
+            await iob.createOrUpdateDevice('dev2', 'Gerät', { onlineId: 'weatherflow-tempest-api.0.online' });
 
             expect(fake.objects.get('dev')?.common.statusStates).to.deep.equal({
                 onlineId: 'weatherflow-tempest-api.0.online',
@@ -70,7 +70,7 @@ describe('lib/myIob.ts', () => {
             await iob.createOrUpdateDevice('dev', 'Neu');
             expect(fake.objects.get('dev')?.common.name).to.equal('Alt');
 
-            await iob.createOrUpdateDevice('dev', 'Neu', undefined, undefined, undefined, true);
+            await iob.createOrUpdateDevice('dev', 'Neu', { updateObject: true });
             expect(fake.objects.get('dev')?.common.name).to.equal('Neu');
         });
 
@@ -79,7 +79,7 @@ describe('lib/myIob.ts', () => {
             const iob = createIob(fake);
 
             await iob.createOrUpdateDevice('dev', 'Gerät');
-            await iob.createOrUpdateDevice('dev', undefined, undefined, undefined, undefined, true);
+            await iob.createOrUpdateDevice('dev', undefined, { updateObject: true });
 
             expect(fake.objects.get('dev')?.common.name).to.equal('Gerät');
         });
@@ -171,7 +171,7 @@ describe('lib/myIob.ts', () => {
             await iob.createOrUpdateStates('ch', defNew, data, data);
             expect(fake.objects.get('ch.v')?.common.min).to.equal(-40);
 
-            await iob.createOrUpdateStates('ch', defNew, data, data, undefined, false, 'test', true);
+            await iob.createOrUpdateStates('ch', defNew, data, data, { logDeviceName: 'test', updateObject: true });
             expect(fake.objects.get('ch.v')?.common.min).to.equal(-50);
         });
 
@@ -207,7 +207,7 @@ describe('lib/myIob.ts', () => {
             };
             const blacklist: Blacklist = [{ id: 'b' }];
 
-            await iob.createOrUpdateStates('ch', def, asData({ a: 1, b: 2 }), asData({ a: 1, b: 2 }), blacklist);
+            await iob.createOrUpdateStates('ch', def, asData({ a: 1, b: 2 }), asData({ a: 1, b: 2 }), { blacklistFilter: blacklist });
 
             expect(fake.objects.has('ch.a')).to.equal(true);
             expect(fake.objects.has('ch.b')).to.equal(false);
@@ -222,7 +222,7 @@ describe('lib/myIob.ts', () => {
             await iob.createOrUpdateStates('ch', def, data, data);
             expect(fake.objects.has('ch.b')).to.equal(true);
 
-            await iob.createOrUpdateStates('ch', def, data, data, [{ id: 'b' }]);
+            await iob.createOrUpdateStates('ch', def, data, data, { blacklistFilter: [{ id: 'b' }] });
             expect(fake.objects.has('ch.b')).to.equal(false);
         });
 
@@ -234,7 +234,7 @@ describe('lib/myIob.ts', () => {
                 b: { iobType: 'number', read: true, write: false },
             };
 
-            await iob.createOrUpdateStates('ch', def, asData({ a: 1, b: 2 }), asData({ a: 1, b: 2 }), [{ id: 'a' }], true);
+            await iob.createOrUpdateStates('ch', def, asData({ a: 1, b: 2 }), asData({ a: 1, b: 2 }), { blacklistFilter: [{ id: 'a' }], isWhiteList: true });
 
             expect(fake.objects.has('ch.a')).to.equal(true);
             expect(fake.objects.has('ch.b')).to.equal(false);
@@ -268,7 +268,7 @@ describe('lib/myIob.ts', () => {
             await iob.createOrUpdateStates('ch', def, data, data);
             expect(fake.objects.has('ch.c')).to.equal(true);
 
-            await iob.createOrUpdateStates('ch', def, data, data, undefined, false, 'test', true);
+            await iob.createOrUpdateStates('ch', def, data, data, { logDeviceName: 'test', updateObject: true });
             expect(fake.objects.has('ch.c')).to.equal(false);
         });
 
@@ -556,7 +556,7 @@ describe('lib/myIob.ts', () => {
             const fake = createTestAdapter();
             const iob = createIob(fake);
 
-            iob.findMissingTranslation();
+            iob.findMissingTranslation(tree);
 
             expect(fake.log.error).to.not.have.been.called;
         });
@@ -573,7 +573,7 @@ describe('lib/myIob.ts', () => {
             const fake = createTestAdapter();
             const iob = createIob(fake);
 
-            await iob.createOrUpdateDevice('dev', 'Gerät', undefined, 'weatherflow-tempest-api.0.error');
+            await iob.createOrUpdateDevice('dev', 'Gerät', { errorId: 'weatherflow-tempest-api.0.error' });
 
             expect(fake.objects.get('dev')?.common.statusStates).to.deep.equal({ errorId: 'weatherflow-tempest-api.0.error' });
         });
@@ -582,8 +582,8 @@ describe('lib/myIob.ts', () => {
             const fake = createTestAdapter();
             const iob = createIob(fake);
 
-            await iob.createOrUpdateDevice('dev', 'Gerät', undefined, undefined, 'icon-a');
-            await iob.createOrUpdateDevice('dev', 'Gerät', undefined, undefined, 'icon-b', true, false);
+            await iob.createOrUpdateDevice('dev', 'Gerät', { icon: 'icon-a' });
+            await iob.createOrUpdateDevice('dev', 'Gerät', { icon: 'icon-b', updateObject: true, logChanges: false });
 
             expect(fake.objects.get('dev')?.common.icon).to.equal('icon-b');
         });
@@ -639,7 +639,7 @@ describe('lib/myIob.ts', () => {
             const data = asData({ a: 1, b: 2, c: 3 });
             const blacklist: Blacklist = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 
-            await iob.createOrUpdateStates('ch', def, data, data, blacklist);
+            await iob.createOrUpdateStates('ch', def, data, data, { blacklistFilter: blacklist });
 
             expect(fake.objects.has('ch.a')).to.equal(true);
             expect(fake.objects.has('ch.b')).to.equal(true);
@@ -697,7 +697,7 @@ describe('lib/myIob.ts', () => {
             await iob.createOrUpdateStates('ch', def, data, data);
             expect(fake.objects.has('ch.b')).to.equal(true);
 
-            await iob.createOrUpdateStates('ch', def, data, asData({ mac: 'AA', a: 1, b: 2 }), [{ id: 'a' }], true);
+            await iob.createOrUpdateStates('ch', def, data, asData({ mac: 'AA', a: 1, b: 2 }), { blacklistFilter: [{ id: 'a' }], isWhiteList: true });
 
             expect(fake.objects.has('ch.a')).to.equal(true);
             expect(fake.objects.has('ch.b')).to.equal(false);
@@ -715,7 +715,7 @@ describe('lib/myIob.ts', () => {
             expect(fake.objects.has('ch.c')).to.equal(true);
 
             enabled = false;
-            await iob.createOrUpdateStates('ch', def, asData({ c: 1 }), asData({ mac: 'AA', c: 1 }), undefined, false, 'test', true);
+            await iob.createOrUpdateStates('ch', def, asData({ c: 1 }), asData({ mac: 'AA', c: 1 }), { logDeviceName: 'test', updateObject: true });
 
             expect(fake.objects.has('ch.c')).to.equal(false);
         });
@@ -821,7 +821,7 @@ describe('lib/myIob.ts', () => {
             expect(fake.objects.has('ch.objekt')).to.equal(true);
             expect(fake.objects.has('ch.bedingt')).to.equal(true);
 
-            await iob.createOrUpdateStates('ch', def, data, data, [{ id: 'objekt' }, { id: 'objekt2' }]);
+            await iob.createOrUpdateStates('ch', def, data, data, { blacklistFilter: [{ id: 'objekt' }, { id: 'objekt2' }] });
             expect(fake.objects.has('ch.objekt')).to.equal(false);
             expect(fake.objects.has('ch.objekt2')).to.equal(true);
 
@@ -836,7 +836,7 @@ describe('lib/myIob.ts', () => {
             const def: TreeDef = { obj: objectDef({ idChannel: 'objekt' }) };
             const data = asData({ obj: { v: 1 } });
 
-            await iob.createOrUpdateStates('ch', def, data, data, [{ id: 'objekt' }], true);
+            await iob.createOrUpdateStates('ch', def, data, data, { blacklistFilter: [{ id: 'objekt' }], isWhiteList: true });
 
             expect(fake.objects.has('ch.objekt')).to.equal(true);
         });
@@ -887,11 +887,11 @@ describe('lib/myIob.ts', () => {
             await iob.createOrUpdateStates('ch', def, data, data);
             expect(fake.objects.has('ch.bl')).to.equal(true);
 
-            await iob.createOrUpdateStates('ch', def, data, data, [{ id: 'bl' }, { id: 'req' }]);
+            await iob.createOrUpdateStates('ch', def, data, data, { blacklistFilter: [{ id: 'bl' }, { id: 'req' }] });
             expect(fake.objects.has('ch.bl')).to.equal(false);
             expect(fake.objects.has('ch.req')).to.equal(true);
 
-            await iob.createOrUpdateStates('ch', def, data, data, [{ id: 'wl' }], true);
+            await iob.createOrUpdateStates('ch', def, data, data, { blacklistFilter: [{ id: 'wl' }], isWhiteList: true });
             expect(fake.objects.has('ch.wl')).to.equal(true);
             expect(fake.objects.has('ch.bl')).to.equal(false);
         });
@@ -1017,7 +1017,7 @@ describe('lib/myIob.ts', () => {
                 },
             };
 
-            iob._findMissingTranslation(obj);
+            iob.findMissingTranslation(obj);
 
             expect(fake.log.warn).to.have.been.called;
         });
@@ -1026,7 +1026,7 @@ describe('lib/myIob.ts', () => {
             const fake = createTestAdapter();
             const iob = createIob(fake);
 
-            iob._findMissingTranslation({ kaputt: { get: () => { throw new Error('kaputt'); } } });
+            iob.findMissingTranslation({ kaputt: { get: () => { throw new Error('kaputt'); } } });
 
             expect(fake.log.error).to.have.been.called;
         });
@@ -1053,7 +1053,7 @@ describe('lib/myIob.ts', () => {
                 const definition = tree.forecast.current.get();
 
                 await iob.createOrUpdateStates('forecast.current', definition, asData(current), asData(source.response));
-                const changed = await iob.createOrUpdateStates('forecast.current', definition, asData(current), asData(source.response), undefined, false, 'test', true);
+                const changed = await iob.createOrUpdateStates('forecast.current', definition, asData(current), asData(source.response), { logDeviceName: 'test', updateObject: true });
 
                 expect(changed).to.equal(false);
             });

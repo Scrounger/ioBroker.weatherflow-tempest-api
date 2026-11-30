@@ -42,7 +42,7 @@ class WeatherflowTempestApi extends utils.Adapter {
             this.myIob = new myIob(this, utils, this.statesUsingValAsLastChanged);
             this.wft = new WftApi(this);
             await this.updateData(true);
-            this.myIob.findMissingTranslation();
+            this.myIob.findMissingTranslation(tree);
         }
         catch (error) {
             this.log.error(`${logPrefix} error: ${error}, stack: ${error.stack}`);
@@ -112,9 +112,9 @@ class WeatherflowTempestApi extends utils.Adapter {
             if (this.config.currentEnabled || this.config.hourlyEnabled || this.config.dailyEnabled) {
                 const foreCast = await this.wft.getForeCast();
                 if (isAdapterStart) {
-                    await this.myIob.createOrUpdateDevice(tree.forecast.idChannel, 'forecast', undefined, undefined, undefined, true);
+                    await this.myIob.createOrUpdateDevice(tree.forecast.idChannel, 'forecast', { updateObject: true });
                     if (foreCast) {
-                        await this.myIob.createOrUpdateStates(tree.forecast.idChannel, tree.forecast.get(), foreCast.forecast, foreCast.forecast, undefined, false, 'forecast', isAdapterStart);
+                        await this.myIob.createOrUpdateStates(tree.forecast.idChannel, tree.forecast.get(), foreCast.forecast, foreCast.forecast, { logDeviceName: 'forecast', updateObject: isAdapterStart });
                     }
                 }
                 if (foreCast) {
@@ -143,7 +143,7 @@ class WeatherflowTempestApi extends utils.Adapter {
                     if (isAdapterStart) {
                         await this.myIob.createOrUpdateChannel(tree.forecast.current.idChannel, 'current', undefined, true);
                     }
-                    await this.myIob.createOrUpdateStates(tree.forecast.current.idChannel, tree.forecast.current.get(), data, data, undefined, false, 'forecast current', isAdapterStart);
+                    await this.myIob.createOrUpdateStates(tree.forecast.current.idChannel, tree.forecast.current.get(), data, data, { logDeviceName: 'forecast current', updateObject: isAdapterStart });
                     this.log.info(`${logPrefix} ForeCast - current updated`);
                 }
                 else {
@@ -184,7 +184,7 @@ class WeatherflowTempestApi extends utils.Adapter {
                                 });
                                 await this.myIob.createOrUpdateChannel(idChannel, i18n, undefined, true);
                             }
-                            const res = await this.myIob.createOrUpdateStates(idChannel, tree.forecast.hourly.get(), item, item, undefined, false, 'forecast hourly', isAdapterStart);
+                            const res = await this.myIob.createOrUpdateStates(idChannel, tree.forecast.hourly.get(), item, item, { logDeviceName: 'forecast hourly', updateObject: isAdapterStart });
                             statesChanged = res ? res : statesChanged;
                         }
                         else {
@@ -236,7 +236,7 @@ class WeatherflowTempestApi extends utils.Adapter {
                                 });
                                 await this.myIob.createOrUpdateChannel(idChannel, i18n, undefined, true);
                             }
-                            const res = await this.myIob.createOrUpdateStates(idChannel, tree.forecast.daily.get(), item, item, undefined, false, 'forecast daily', isAdapterStart);
+                            const res = await this.myIob.createOrUpdateStates(idChannel, tree.forecast.daily.get(), item, item, { logDeviceName: 'forecast daily', updateObject: isAdapterStart });
                             statesChanged = res ? res : statesChanged;
                         }
                         else {

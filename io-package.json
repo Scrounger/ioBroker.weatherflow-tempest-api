@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "weatherflow-tempest-api",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "news": {
+      "1.2.1": {
+        "en": "dependencies updated",
+        "de": "Abhängigkeiten aktualisiert",
+        "ru": "зависимости обновлены",
+        "pt": "dependências atualizadas",
+        "nl": "afhankelijkheden bijgewerkt",
+        "fr": "dépendances mises à jour",
+        "it": "dipendenze aggiornate",
+        "es": "dependencias actualizadas",
+        "pl": "aktualizacja zależności",
+        "uk": "залежності оновлені",
+        "zh-cn": "依赖关系已更新"
+      },
       "1.2.0": {
         "en": "momment replaced with day.js\nbug fixes found by adapter checker\nbug fixes\ndependencies updated\nAdapter requires node.js >= 22 now.",
         "de": "Moment ersetzt durch day.js\nAdapter-Checker hat Bug Fixes\nBugfixes\nAbhängigkeiten aktualisiert\nAdapter benötigt jetzt node.js >= 22.",
@@ -80,19 +93,6 @@
         "pl": "zoptymalizowany kod\nrole dodane\nzaktualizowane zależności\nminimum węzła ustawionego na 20\nprzeliczane na esm\ndodano eslint 9",
         "uk": "оптимізований код\nдодано ролі\nоновлені залежності\nмінімальний набір вузлів до 20\nперетворена в есм\neslint 9 додано",
         "zh-cn": "代码优化\n增加的角色\n更新依赖关系\n节点最小设置为 20\n转换为 esm\n增加了第9条"
-      },
-      "1.0.3": {
-        "en": "bug fixes",
-        "de": "fehlerbehebungen",
-        "ru": "исправления ошибок",
-        "pt": "correções de bugs",
-        "nl": "foutherstel",
-        "fr": "corrections des bogues",
-        "it": "correzioni di bug",
-        "es": "bug fixes",
-        "pl": "poprawki błędów",
-        "uk": "виправлення помилок",
-        "zh-cn": "错误修正"
       }
     },
     "titleLang": {
