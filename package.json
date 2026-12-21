@@ -24,7 +24,7 @@
     "node": ">= 22"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.4.3",
+    "@iobroker/adapter-core": "^3.5.0",
     "dayjs": "^1.11.23",
     "lodash": "^4.18.1",
     "node-schedule": "^2.1.2",
